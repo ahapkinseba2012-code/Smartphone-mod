@@ -5,42 +5,89 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
 public final class PhoneScreen extends BaseScreen {
-    private record App(String name, String glyph, int color) {}
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMMM", Locale.forLanguageTag("ru"));
+    private record App(String name, int color, String[] art) {}
 
     private static final App[] APPS = {
-            new App("YouTube", "▶", 0xFFDC2626), new App("Браузер", "WWW", 0xFF2563EB),
-            new App("Счёт", "+ −", 0xFF059669), new App("Заметки", "≡", 0xFFD97706),
-            new App("Музыка", "♪", 0xFF7C3AED), new App("Настройки", "⚙", 0xFF475569)};
+            new App("YouTube", 0xFFFF3B30, new String[]{"............", "............", "....#.......", "....###.....", "....#####...", "....#######.", "....#####...", "....###.....", "....#.......", "............", "............", "............"}),
+            new App("Счёт", 0xFF1F2937, new String[]{"..########..", "..#......#..", "..########..", "............", "..##.##.##..", "..##.##.##..", "............", "..##.##.##..", "..##.##.##..", "............", "..#####.##..", "..#####.##.."}),
+            new App("Заметки", 0xFFF59E0B, new String[]{"..########..", "..########..", "............", ".##########.", "............", ".##########.", "............", ".########...", "............", ".##########.", "............", ".######....."}),
+            new App("Браузер", 0xFF0A84FF, new String[]{"....####....", "..##.##.##..", ".#..#..#..#.", ".#..#..#..#.", "############", "#...#..#...#", "############", ".#..#..#..#.", ".#..#..#..#.", "..##.##.##..", "....####....", "............"}),
+            new App("Музыка", 0xFFEC4899, new String[]{"....########", "....########", "....#......#", "....#......#", "....#......#", "....#......#", "....#......#", "..###....###", ".####...####", ".####...####", "..##.....##.", "............"}),
+            new App("Настройки", 0xFF6B7280, new String[]{".....##.....", "..#.####.#..", ".##########.", "..###..###..", ".###....###.", "###......###", "###......###", ".###....###.", "..###..###..", ".##########.", "..#.####.#..", ".....##....."})};
+
+    private static final long ANIMATION_NANOS = 300_000_000L;
+    private final boolean animate;
+    private long openedAt;
 
     public PhoneScreen() {
-        super("SMARTPHONE");
+        this(false);
+    }
+
+    PhoneScreen(boolean animate) {
+        super("Телефон");
+        this.animate = animate;
+    }
+
+    /** Сдвиг телефона вниз: от края экрана до нуля с замедлением. */
+    private float slide() {
+        if (!animate) return 0;
+        if (openedAt == 0) openedAt = System.nanoTime();
+        float t = Math.min(1f, (System.nanoTime() - openedAt) / (float) ANIMATION_NANOS);
+        float rest = 1 - t;
+        return (height - top + 10) * rest * rest * rest;
+    }
+
+    @Override
+    protected boolean homeScreen() {
+        return true;
     }
 
     private int iconX(int i) {
-        return left + 24 + (i % 2) * 72;
+        return left + 16 + (i % 3) * 48;
     }
 
     private int iconY(int i) {
-        return top + 42 + (i / 2) * 58;
+        return top + (i < 3 ? 74 : 170);
     }
 
     private boolean over(int i, double x, double y) {
-        return x >= iconX(i) && x < iconX(i) + 40 && y >= iconY(i) && y < iconY(i) + 50;
+        return x >= iconX(i) && x < iconX(i) + 32 && y >= iconY(i) && y < iconY(i) + 32;
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        g.pose().pushMatrix();
+        g.pose().translate(0, slide());
         super.extractRenderState(g, mouseX, mouseY, delta);
+        centered(g, LocalTime.now().format(TIME), 34, 0xFFFFFFFF);
+        centered(g, LocalDate.now().format(DATE), 48, 0xD0FFFFFF);
+        rounded(g, left + 8, top + 163, W - 16, 46, 14, 0x50FFFFFF); // док
         for (int i = 0; i < APPS.length; i++) {
+            App app = APPS[i];
             int x = iconX(i);
             int y = iconY(i);
-            if (over(i, mouseX, mouseY)) rounded(g, x - 2, y - 2, 44, 44, 0xFFF8FAFC);
-            rounded(g, x, y, 40, 40, APPS[i].color());
-            g.centeredText(font, APPS[i].glyph(), x + 20, y + 16, 0xFFFFFFFF);
-            g.centeredText(font, APPS[i].name(), x + 20, y + 44, 0xFFE2E8F0);
+            if (over(i, mouseX, mouseY)) rounded(g, x - 2, y - 2, 36, 36, 10, 0xC0FFFFFF);
+            rounded(g, x, y, 32, 32, 8, app.color());
+            g.fill(x + 7, y + 1, x + 25, y + 2, 0x60FFFFFF); // блик
+            for (int row = 0; row < 12; row++) {
+                for (int col = 0; col < 12; col++) {
+                    if (app.art()[row].charAt(col) == '#') {
+                        g.fill(x + 4 + col * 2, y + 4 + row * 2, x + 6 + col * 2, y + 6 + row * 2, 0xFFFFFFFF);
+                    }
+                }
+            }
+            if (i < 3) g.centeredText(font, app.name(), x + 16, y + 36, 0xFFFFFFFF);
         }
-        rounded(g, left + 55, top + H - 9, 50, 4, 0xFFE2E8F0);
+        rounded(g, left + 52, top + H - 8, 56, 3, 1, 0xFFFFFFFF);
+        g.pose().popMatrix();
     }
 
     @Override
@@ -58,8 +105,9 @@ public final class PhoneScreen extends BaseScreen {
 
     private void open(int i) {
         minecraft.gui.setScreen(switch (i) {
-            case 2 -> new CalculatorScreen();
-            case 3 -> new NotesScreen();
+            case 1 -> new CalculatorScreen();
+            case 2 -> new NotesScreen();
+            case 5 -> new SettingsScreen();
             default -> new InfoScreen(APPS[i].name(), "Пока не готово");
         });
     }

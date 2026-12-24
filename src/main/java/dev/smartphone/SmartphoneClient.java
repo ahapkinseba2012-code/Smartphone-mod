@@ -17,7 +17,7 @@ public final class SmartphoneClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openKey.consumeClick()) {
                 if (client.player != null && client.gui.screen() == null) {
-                    client.gui.setScreen(new PhoneScreen());
+                    client.gui.setScreen(new PhoneScreen(true));
                 }
             }
         });

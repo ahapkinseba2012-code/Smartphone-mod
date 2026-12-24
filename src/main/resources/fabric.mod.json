@@ -3,6 +3,7 @@
   "id": "smartphone",
   "version": "${version}",
   "name": "Smartphone",
+  "icon": "assets/smartphone/icon.png",
   "description": "A client-side Android-style smartphone interface for Minecraft.",
   "authors": ["Smartphone Mod Team"],
   "license": "MIT",
