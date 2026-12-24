@@ -25,7 +25,9 @@ public final class PhoneScreen extends BaseScreen {
             new App("Музыка", 0xFFEC4899, new String[]{"....########", "....########", "....#......#", "....#......#", "....#......#", "....#......#", "....#......#", "..###....###", ".####...####", ".####...####", "..##.....##.", "............"}),
             new App("Настройки", 0xFF6B7280, new String[]{".....##.....", "..#.####.#..", ".##########.", "..###..###..", ".###....###.", "###......###", "###......###", ".###....###.", "..###..###..", ".##########.", "..#.####.#..", ".....##....."}),
             new App("Чат", 0xFF22C55E, new String[]{"............", ".##########.", "############", "##.##..##.##", "############", "############", ".##########.", "...####.....", "..###.......", "..#.........", "............", "............"}),
-            new App("Камера", 0xFF52525B, new String[]{"............", "...####.....", ".##########.", "############", "####....####", "###..##..###", "###.####.###", "###..##..###", "####....####", ".##########.", "............", "............"})};
+            new App("Камера", 0xFF52525B, new String[]{"............", "...####.....", ".##########.", "############", "####....####", "###..##..###", "###.####.###", "###..##..###", "####....####", ".##########.", "............", "............"}),
+            new App("Галерея", 0xFF0D9488, new String[]{"............", "############", "#..........#", "#.##.......#", "#.##.......#", "#.......#..#", "#......###.#", "#..#..#####.", "#.###.######", "############", "############", "............"}),
+            new App("Часы", 0xFF18181B, new String[]{"....####....", "..##....##..", ".#...#....#.", ".#...#....#.", "#....#.....#", "#....#.....#", "#....####..#", "#..........#", ".#........#.", ".#........#.", "..##....##..", "....####...."})};
 
     private static final long ANIMATION_NANOS = 300_000_000L;
     private final boolean animate;
@@ -54,12 +56,25 @@ public final class PhoneScreen extends BaseScreen {
         return true;
     }
 
+    /** Номер в сетке; значки 3-5 стоят в доке. */
+    private int cell(int i) {
+        return i < 3 ? i : i - 3;
+    }
+
+    private boolean docked(int i) {
+        return i >= 3 && i <= 5;
+    }
+
+    private int rowStep() {
+        return Math.min(50, (H - 126) / 3);
+    }
+
     private int iconX(int i) {
-        return left + 16 + (i >= 6 ? i - 6 : i % 3) * 48;
+        return left + 16 + (docked(i) ? i % 3 : cell(i) % 3) * 48;
     }
 
     private int iconY(int i) {
-        return top + (i >= 6 ? 114 : i < 3 ? 64 : H - 52);
+        return top + (docked(i) ? H - 52 : 62 + cell(i) / 3 * rowStep());
     }
 
     private boolean over(int i, double x, double y) {
@@ -88,7 +103,7 @@ public final class PhoneScreen extends BaseScreen {
                     }
                 }
             }
-            if (i < 3 || i >= 6) g.centeredText(font, app.name(), x + 16, y + 36, 0xFFFFFFFF);
+            if (!docked(i) && rowStep() >= 46) g.centeredText(font, app.name(), x + 16, y + 36, 0xFFFFFFFF);
         }
         rounded(g, left + 52, top + H - 8, 56, 3, 1, 0xFFFFFFFF);
         g.pose().popMatrix();
@@ -117,6 +132,8 @@ public final class PhoneScreen extends BaseScreen {
             case 5 -> new SettingsScreen();
             case 6 -> new ChatScreen();
             case 7 -> new CameraScreen();
+            case 8 -> new GalleryScreen();
+            case 9 -> new ClockScreen();
             default -> new InfoScreen(APPS[i].name(), "Пока не готово");
         });
     }

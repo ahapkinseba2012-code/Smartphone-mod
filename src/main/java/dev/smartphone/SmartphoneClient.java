@@ -15,6 +15,7 @@ public final class SmartphoneClient implements ClientModInitializer {
                 "key.smartphone.open", InputConstants.KEY_P, KeyMapping.Category.MISC));
 
         ClientTickEvents.END_CLIENT_TICK.register(Camera::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(Clock::tick);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openKey.consumeClick()) {
