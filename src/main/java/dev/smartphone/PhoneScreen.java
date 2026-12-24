@@ -107,6 +107,7 @@ public final class PhoneScreen extends BaseScreen {
         minecraft.gui.setScreen(switch (i) {
             case 1 -> new CalculatorScreen();
             case 2 -> new NotesScreen();
+            case 4 -> new MusicScreen();
             case 5 -> new SettingsScreen();
             default -> new InfoScreen(APPS[i].name(), "Пока не готово");
         });
