@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "smartphone",
+  "version": "${version}",
+  "name": "Smartphone",
+  "description": "A client-side Android-style smartphone interface for Minecraft.",
+  "authors": ["Smartphone Mod Team"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.smartphone.SmartphoneClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
