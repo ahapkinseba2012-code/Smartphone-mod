@@ -1,7 +1,9 @@
 package dev.smartphone;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 
@@ -107,6 +109,8 @@ public final class PhoneScreen extends BaseScreen {
 
     private void open(int i) {
         minecraft.gui.setScreen(switch (i) {
+            case 0 -> web("YouTube", "https://www.youtube.com");
+            case 3 -> web("Браузер", "https://www.google.com");
             case 1 -> new CalculatorScreen();
             case 2 -> new NotesScreen();
             case 4 -> new MusicScreen();
@@ -115,6 +119,14 @@ public final class PhoneScreen extends BaseScreen {
             case 7 -> new CameraScreen();
             default -> new InfoScreen(APPS[i].name(), "Пока не готово");
         });
+    }
+
+    private Screen web(String name, String url) {
+        // без MCEF класс браузера не создаётся, и мод не падает
+        if (!FabricLoader.getInstance().isModLoaded("mcef-modern")) {
+            return new InfoScreen(name, "Установите MCEF Modern");
+        }
+        return new BrowserScreen(name, url);
     }
 
     @Override

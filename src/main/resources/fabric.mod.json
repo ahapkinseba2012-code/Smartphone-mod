@@ -5,16 +5,23 @@
   "name": "Smartphone",
   "icon": "assets/smartphone/icon.png",
   "description": "A client-side Android-style smartphone interface for Minecraft.",
-  "authors": ["Smartphone Mod Team"],
+  "authors": [
+    "Smartphone Mod Team"
+  ],
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.smartphone.SmartphoneClient"]
+    "client": [
+      "dev.smartphone.SmartphoneClient"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.19.5",
     "minecraft": "~26.3",
     "java": ">=25",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "mcef-modern": "*"
   }
 }
