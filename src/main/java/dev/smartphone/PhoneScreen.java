@@ -1,41 +1,67 @@
 package dev.smartphone;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
-
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
+import net.minecraft.client.input.MouseButtonEvent;
 
 public final class PhoneScreen extends BaseScreen {
-    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
+    private record App(String name, String glyph, int color) {}
+
+    private static final App[] APPS = {
+            new App("YouTube", "▶", 0xFFDC2626), new App("Браузер", "WWW", 0xFF2563EB),
+            new App("Счёт", "+ −", 0xFF059669), new App("Заметки", "≡", 0xFFD97706),
+            new App("Музыка", "♪", 0xFF7C3AED), new App("Настройки", "⚙", 0xFF475569)};
 
     public PhoneScreen() {
         super("SMARTPHONE");
     }
 
-    @Override
-    protected void init() {
-        super.init();
-        app("YouTube", 10, 50, () -> info("YouTube", "Видео пока нет"));
-        app("Браузер", 85, 50, () -> info("Браузер", "Браузера пока нет"));
-        app("Калькулятор", 10, 95, () -> minecraft.gui.setScreen(new CalculatorScreen()));
-        app("Заметки", 85, 95, () -> minecraft.gui.setScreen(new NotesScreen()));
-        app("Музыка", 10, 140, () -> info("Музыка", "Плеера пока нет"));
-        app("Настройки", 85, 140, () -> info("Настройки", "Пока пусто"));
+    private int iconX(int i) {
+        return left + 24 + (i % 2) * 72;
     }
 
-    private void app(String name, int x, int y, Runnable action) {
-        button(name, x, y, 65, 35, action);
+    private int iconY(int i) {
+        return top + 42 + (i / 2) * 58;
     }
 
-    private void info(String name, String message) {
-        minecraft.gui.setScreen(new InfoScreen(name, message));
+    private boolean over(int i, double x, double y) {
+        return x >= iconX(i) && x < iconX(i) + 40 && y >= iconY(i) && y < iconY(i) + 50;
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         super.extractRenderState(g, mouseX, mouseY, delta);
-        centered(g, LocalTime.now().format(CLOCK), 28, 0xFF9BAAC5);
+        for (int i = 0; i < APPS.length; i++) {
+            int x = iconX(i);
+            int y = iconY(i);
+            if (over(i, mouseX, mouseY)) rounded(g, x - 2, y - 2, 44, 44, 0xFFF8FAFC);
+            rounded(g, x, y, 40, 40, APPS[i].color());
+            g.centeredText(font, APPS[i].glyph(), x + 20, y + 16, 0xFFFFFFFF);
+            g.centeredText(font, APPS[i].name(), x + 20, y + 44, 0xFFE2E8F0);
+        }
+        rounded(g, left + 55, top + H - 9, 50, 4, 0xFFE2E8F0);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+            for (int i = 0; i < APPS.length; i++) {
+                if (over(i, event.x(), event.y())) {
+                    open(i);
+                    return true;
+                }
+            }
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    private void open(int i) {
+        minecraft.gui.setScreen(switch (i) {
+            case 2 -> new CalculatorScreen();
+            case 3 -> new NotesScreen();
+            default -> new InfoScreen(APPS[i].name(), "Пока не готово");
+        });
     }
 
     @Override

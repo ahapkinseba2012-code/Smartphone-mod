@@ -24,7 +24,7 @@ final class CalculatorScreen extends BaseScreen {
         super.init();
         for (int i = 0; i < KEYS.length; i++) {
             String key = KEYS[i];
-            button(key, 10 + (i % 4) * 36, 55 + (i / 4) * 33, 32, 28, () -> press(key));
+            button(key, 10 + (i % 4) * 36, 60 + (i / 4) * 33, 32, 28, () -> press(key));
         }
         backButton();
     }
@@ -71,6 +71,7 @@ final class CalculatorScreen extends BaseScreen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         super.extractRenderState(g, mouseX, mouseY, delta);
-        centered(g, display, 33, 0xFF80FFB0);
+        rounded(g, left + 10, top + 37, W - 20, 18, 0xFF0B1220);
+        centered(g, display, 42, 0xFF80FFB0);
     }
 }
