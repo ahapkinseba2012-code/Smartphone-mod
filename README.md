@@ -1,4 +1,4 @@
-# Smartphone Mod 0.5.0
+# Smartphone Mod 0.6.0
 
 Клиентский мод: Minecraft 26.3, Fabric Loader 0.19.5+, Fabric API, Java 25.
 P открывает и закрывает телефон. Работают калькулятор и несколько заметок (config/smartphone-notes), остальное заглушки.

@@ -1,6 +1,8 @@
 package dev.smartphone;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -11,7 +13,7 @@ import java.time.format.DateTimeFormatter;
 /** Общий корпус телефона. Размер подобран под минимальный экран 320x240. */
 abstract class BaseScreen extends Screen {
     protected static final int W = 160;
-    protected static final int H = 224;
+    protected int H = 224; // растягивается под высоту экрана
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
     protected int left;
     protected int top;
@@ -22,6 +24,7 @@ abstract class BaseScreen extends Screen {
 
     @Override
     protected void init() {
+        H = Math.max(224, Math.min(330, height - 24));
         left = (width - W) / 2;
         top = (height - H) / 2;
     }
@@ -31,8 +34,22 @@ abstract class BaseScreen extends Screen {
                 .bounds(left + x, top + y, w, h).build());
     }
 
-    protected void backButton() {
-        button("Назад", 40, H - 26, 80, 20, this::onClose);
+    /** Попадает ли клик левой кнопкой в область (координаты внутри телефона). */
+    protected boolean inside(MouseButtonEvent event, int x, int y, int w, int h) {
+        double px = event.x() - left;
+        double py = event.y() - top;
+        return event.button() == InputConstants.MOUSE_BUTTON_LEFT
+                && px >= x && px < x + w && py >= y && py < y + h;
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        // стрелка "назад" или полоска жестов внизу
+        if (!homeScreen() && (inside(event, 4, 17, 24, 15) || inside(event, 50, H - 11, 60, 11))) {
+            onClose();
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
     }
 
     protected void centered(GuiGraphicsExtractor g, String text, int y, int color) {
@@ -72,7 +89,11 @@ abstract class BaseScreen extends Screen {
         rounded(g, left + 58, top + 4, 44, 12, 6, 0xFF000000);
         g.fill(left + W - 30, top + 7, left + W - 15, top + 14, 0xFFFFFFFF);
         g.fill(left + W - 15, top + 9, left + W - 13, top + 12, 0xFFFFFFFF);
-        if (!homeScreen()) centered(g, title.getString(), 22, 0xFFFFFFFF);
+        if (!homeScreen()) {
+            centered(g, title.getString(), 21, 0xFFFFFFFF);
+            g.text(font, "‹", left + 11, top + 20, 0xFF38BDF8, false);
+            rounded(g, left + 52, top + H - 7, 56, 3, 1, 0xFFFFFFFF);
+        }
         super.extractRenderState(g, mouseX, mouseY, delta);
     }
 

@@ -8,12 +8,6 @@ final class SettingsScreen extends BaseScreen {
         super("Обои");
     }
 
-    @Override
-    protected void init() {
-        super.init();
-        backButton();
-    }
-
     private int tileX(int i) {
         return left + 14 + (i % 3) * 47;
     }

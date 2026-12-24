@@ -31,15 +31,14 @@ final class NoteEditScreen extends BaseScreen {
     protected void init() {
         super.init();
         MultiLineEditBox box = MultiLineEditBox.builder()
-                .setX(left + 8).setY(top + 38)
-                .build(font, W - 16, 128, Component.literal("Заметка"));
+                .setX(left + 8).setY(top + 36)
+                .build(font, W - 16, H - 76, Component.literal("Заметка"));
         box.setCharacterLimit(4000);
         box.setValue(text);
         box.setValueListener(value -> text = value);
         addRenderableWidget(box);
         setInitialFocus(box);
-        delete = button("Удалить", 40, 172, 80, 20, this::delete);
-        backButton();
+        delete = button("Удалить", 40, H - 34, 80, 20, this::delete);
     }
 
     private void delete() {
@@ -60,7 +59,7 @@ final class NoteEditScreen extends BaseScreen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         super.extractRenderState(g, mouseX, mouseY, delta);
-        if (readOnly) centered(g, "Ошибка чтения", 200 - 6, 0xFFF87171);
+        if (readOnly) centered(g, "Ошибка чтения", H - 46, 0xFFF87171);
     }
 
     @Override

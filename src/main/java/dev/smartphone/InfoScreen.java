@@ -11,12 +11,6 @@ final class InfoScreen extends BaseScreen {
     }
 
     @Override
-    protected void init() {
-        super.init();
-        backButton();
-    }
-
-    @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         super.extractRenderState(g, mouseX, mouseY, delta);
         centered(g, message, 90, 0xFFCBD5E1);

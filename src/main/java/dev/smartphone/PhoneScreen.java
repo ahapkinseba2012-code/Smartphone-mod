@@ -55,7 +55,7 @@ public final class PhoneScreen extends BaseScreen {
     }
 
     private int iconY(int i) {
-        return top + (i < 3 ? 74 : 170);
+        return top + (i < 3 ? 86 : H - 52);
     }
 
     private boolean over(int i, double x, double y) {
@@ -69,7 +69,7 @@ public final class PhoneScreen extends BaseScreen {
         super.extractRenderState(g, mouseX, mouseY, delta);
         centered(g, LocalTime.now().format(TIME), 34, 0xFFFFFFFF);
         centered(g, LocalDate.now().format(DATE), 48, 0xD0FFFFFF);
-        rounded(g, left + 8, top + 163, W - 16, 46, 14, 0x50FFFFFF); // док
+        rounded(g, left + 8, top + H - 59, W - 16, 46, 14, 0x50FFFFFF); // док
         for (int i = 0; i < APPS.length; i++) {
             App app = APPS[i];
             int x = iconX(i);
